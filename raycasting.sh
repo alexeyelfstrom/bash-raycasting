@@ -19,6 +19,11 @@ for ((y=0; y<HEIGHT; y++)); do
   done
 done
 
+if [ -z "$CAM_X" ] || [ -z "$CAM_Y" ]; then
+    echo "incorrect camera position"
+    exit 1
+fi
+
 # math functions
 math_radians() { echo "$1 * a(1) * 4 / 180" | bc -l; }
 math_cos() { echo "c($1)" | bc -l; }
@@ -135,8 +140,12 @@ render() {
                     char="▓"
                 elif (( $(echo "$depth < 3" | bc -l) )); then
                     char="▒"
-                else
+                elif (( $(echo "$depth < 4" | bc -l) )); then
                     char="░"
+                elif (( $(echo "$depth < 5" | bc -l) )); then
+                    char="\033[38;5;238m░\033[0m"
+                else
+                    char="\033[38;5;232m░\033[0m"
                 fi
                 result[$row]+="$char"
             else
